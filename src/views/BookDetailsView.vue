@@ -146,11 +146,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { getBookById } from '@/services/bookService'
-// import { useAuthStore } from '@/stores/auth'
-// import { addToCart } from '@/services/cartService'
+import { useAuthStore } from '@/stores/auth'
+import { addToCart } from '@/services/cartService'
 
 const router  = useRouter()
 const route   = useRoute()
@@ -160,9 +160,8 @@ const error   = ref('')
 const qty     = ref(1)
 const adding  = ref(false)
 const snackbar = ref(false)
-
-// ── Temporary auth placeholder — replace with Pinia store ────────────────────
-const isLoggedIn = ref(false) // replace with: useAuthStore().isLoggedIn
+const authStore  = useAuthStore()
+const isLoggedIn = computed(() => authStore.isLoggedIn)
 
 const vRouter = useRouter()
 
@@ -179,16 +178,17 @@ async function fetchBook() {
 }
 
 async function handleAddToCart() {
+  console.log('isLoggedIn:', isLoggedIn.value)
+  console.log('token:', localStorage.getItem('token'))
   // If not logged in, redirect to login
-  if (!isLoggedIn.value) {
-    vRouter.push('/login')
-    return
-  }
+  // if (!isLoggedIn.value) {
+  //   vRouter.push('/login')
+  //   return
+  // }
 
   adding.value = true
   try {
-    // Uncomment when cartService is ready:
-    // await addToCart({ bookId: book.value.id, quantity: qty.value })
+    await addToCart(book.value.id, qty.value)
     snackbar.value = true
   } catch (err) {
     console.error('Failed to add to cart', err)

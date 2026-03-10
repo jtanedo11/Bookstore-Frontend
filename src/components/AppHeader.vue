@@ -96,37 +96,34 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-// import { useAuthStore } from '@/stores/auth'
-// import { useCartStore } from '@/stores/cart'
+  import { ref, computed } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { useAuthStore } from '@/stores/auth'
+  // import { useCartStore } from '@/stores/cart'
 
-const router = useRouter()
-const drawer = ref(false)
+  const router = useRouter()
+  const drawer = ref(false)
 
-// ── Uncomment these when your Pinia stores are ready ─────────────────────────
-// const authStore = useAuthStore()
-// const cartStore = useCartStore()
-// const isLoggedIn = computed(() => authStore.isLoggedIn)
-// const cartCount  = computed(() => cartStore.totalItems)
+  const authStore = useAuthStore()
+  // const cartStore = useCartStore()
+  const isLoggedIn = computed(() => authStore.isLoggedIn)
+  // const cartCount  = computed(() => cartStore.totalItems)
 
-// ── Temporary placeholders (replace with store values above) ─────────────────
-const isLoggedIn = ref(true)   // toggle to false to preview logged-out state
-const cartCount  = ref(2)
+  const cartCount  = ref(2)
 
-function handleLogout() {
-  drawer.value = false
-  // authStore.logout()
-  router.push('/login')
-}
-</script>
+  function handleLogout() { 
+    drawer.value = false
+    authStore.logoutUser()
+    router.push('/login')
+  }
+  </script>
 
 <style scoped>
-.logo-text {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 1.4rem;
-  color: white;
-  letter-spacing: -0.02em;
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: white;
+    letter-spacing: -0.02em;
 }
 </style>

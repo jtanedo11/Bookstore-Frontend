@@ -83,6 +83,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { login } from '@/services/authService'
+import { useAuthStore } from '@/stores/auth'
 
 const router   = useRouter()
 const formRef  = ref(null)
@@ -90,6 +91,7 @@ const valid    = ref(false)
 const loading  = ref(false)
 const errorMsg = ref('')
 const showPassword = ref(false)
+const authStore = useAuthStore()
 
 const form = reactive({
   username: '',
@@ -116,8 +118,8 @@ async function handleLogin() {
 
     console.log('Login response:', data)
 
-    // Save token to localStorage
-    localStorage.setItem('token', data.token)
+    // Save token to store
+    authStore.loginUser(data.token)
 
     // Redirect to home
     router.push('/')

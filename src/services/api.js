@@ -18,6 +18,8 @@ async function request(method, url, body = null, auth = false) {
     method,
     headers: getHeaders(auth),
   }
+  console.log('Request headers:', options.headers) 
+  console.log('Auth:', auth) 
   if (body) options.body = JSON.stringify(body)
 
   const response = await fetch(`${BASE_URL}${url}`, options)
@@ -28,7 +30,8 @@ async function request(method, url, body = null, auth = false) {
     return
   }
 
-  const data = await response.json()
+  const text = await response.text()
+  const data = text ? JSON.parse(text) : null
 
   if (!response.ok) {
     throw { status: response.status, message: data.message || 'Something went wrong' }
