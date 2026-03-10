@@ -41,8 +41,15 @@ async function request(method, url, body = null, auth = false) {
 }
 
 export const api = {
-  get:    (url, auth = false)        => request('GET', url, null, auth),
-  post:   (url, body, auth = false)  => request('POST', url, body, auth),
-  put:    (url, body, auth = false)  => request('PUT', url, body, auth),
-  delete: (url, auth = false)        => request('DELETE', url, null, auth),
+  get: (url, auth = false) => 
+    request('GET', url, null, auth),
+
+  post: (url, body, auth = false) => 
+    request('POST', url, body, auth),
+
+  put: (url, body, auth = false) => 
+    request('PUT', url, body, auth),
+
+  delete: (url, auth = false) => 
+    request('DELETE', url, null, auth),
 }

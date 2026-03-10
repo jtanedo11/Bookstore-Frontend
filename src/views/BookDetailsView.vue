@@ -1,7 +1,5 @@
 <template>
   <v-container class="py-8">
-
-    <!-- Back Button -->
     <v-btn
       variant="text"
       color="primary"
@@ -12,12 +10,10 @@
       Back to Catalog
     </v-btn>
 
-    <!-- Loading State -->
     <div v-if="loading" class="d-flex justify-center align-center py-16">
       <v-progress-circular indeterminate color="primary" size="48" />
     </div>
 
-    <!-- Error State -->
     <v-alert
       v-else-if="error"
       type="error"
@@ -43,7 +39,6 @@
           rounded="xl"
           class="book-cover"
         >
-          <!-- Fallback if no cover -->
           <template #error>
             <div class="cover-fallback d-flex flex-column align-center justify-center">
               <v-icon size="64" color="grey-lighten-1">mdi-book-open-variant</v-icon>
@@ -53,10 +48,8 @@
         </v-img>
       </v-col>
 
-      <!-- Right: Book Info -->
       <v-col cols="12" md="8">
 
-        <!-- Category chip -->
         <v-chip
           color="secondary"
           label
@@ -66,10 +59,8 @@
           {{ book.category?.name }}
         </v-chip>
 
-        <!-- Title -->
         <h1 class="book-title mb-2">{{ book.title }}</h1>
 
-        <!-- Author -->
         <p class="book-author mb-6">
           <v-icon size="18" class="mr-1" color="grey">mdi-account-edit</v-icon>
           by <strong>{{ book.author }}</strong>
@@ -77,7 +68,6 @@
 
         <v-divider class="mb-6" />
 
-        <!-- Description -->
         <div class="mb-6">
           <p class="section-label mb-2">About this book</p>
           <p class="book-description">{{ book.description }}</p>
@@ -85,19 +75,13 @@
 
         <v-divider class="mb-6" />
 
-        <!-- Price + Add to Cart -->
         <div class="d-flex flex-wrap align-center ga-4">
-
-          <!-- Price -->
           <div>
             <p class="section-label mb-1">Price</p>
             <span class="book-price">₱{{ Number(book.price).toFixed(2) }}</span>
           </div>
 
-          <!-- Quantity + Add to Cart -->
           <div class="d-flex align-center ga-3 ml-auto">
-
-            <!-- Quantity Selector -->
             <div class="qty-control d-flex align-center">
               <v-btn
                 icon
@@ -113,7 +97,6 @@
               </v-btn>
             </div>
 
-            <!-- Add to Cart Button -->
             <v-btn
               color="secondary"
               size="large"
@@ -127,7 +110,6 @@
           </div>
         </div>
 
-        <!-- Success Snackbar -->
         <v-snackbar
           v-model="snackbar"
           color="success"
@@ -141,123 +123,116 @@
 
       </v-col>
     </v-row>
-
   </v-container>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { getBookById } from '@/services/bookService'
-import { useAuthStore } from '@/stores/auth'
-import { addToCart } from '@/services/cartService'
+  import { ref, computed, onMounted } from 'vue'
+  import { useRouter, useRoute } from 'vue-router'
+  import { getBookById } from '@/services/bookService'
+  import { useAuthStore } from '@/stores/auth'
+  import { addToCart } from '@/services/cartService'
+  import { useCartStore } from '@/stores/cart'
 
-const router  = useRouter()
-const route   = useRoute()
-const book    = ref(null)
-const loading = ref(false)
-const error   = ref('')
-const qty     = ref(1)
-const adding  = ref(false)
-const snackbar = ref(false)
-const authStore  = useAuthStore()
-const isLoggedIn = computed(() => authStore.isLoggedIn)
+  const router  = useRouter()
+  const route   = useRoute()
+  const book    = ref(null)
+  const loading = ref(false)
+  const error   = ref('')
+  const qty     = ref(1)
+  const adding  = ref(false)
+  const snackbar = ref(false)
+  const authStore  = useAuthStore()
+  const isLoggedIn = computed(() => authStore.isLoggedIn)
+  const cartStore = useCartStore()
+  const vRouter = useRouter()
 
-const vRouter = useRouter()
-
-async function fetchBook() {
-  loading.value = true
-  error.value   = ''
-  try {
-    book.value = await getBookById(route.params.id)
-  } catch (err) {
-    error.value = 'Failed to load book details. Please try again.'
-  } finally {
-    loading.value = false
+  async function fetchBook() {
+    loading.value = true
+    error.value   = ''
+    try {
+      book.value = await getBookById(route.params.id)
+    } catch (err) {
+      error.value = 'Failed to load book details. Please try again.'
+    } finally {
+      loading.value = false
+    }
   }
-}
 
-async function handleAddToCart() {
-  console.log('isLoggedIn:', isLoggedIn.value)
-  console.log('token:', localStorage.getItem('token'))
-  // If not logged in, redirect to login
-  // if (!isLoggedIn.value) {
-  //   vRouter.push('/login')
-  //   return
-  // }
-
-  adding.value = true
-  try {
-    await addToCart(book.value.id, qty.value)
-    snackbar.value = true
-  } catch (err) {
-    console.error('Failed to add to cart', err)
-  } finally {
-    adding.value = false
+  async function handleAddToCart() {
+    adding.value = true
+    try {
+      await addToCart(book.value.id, qty.value)
+      await cartStore.fetchCart() // ← add this
+      snackbar.value = true
+    } catch (err) {
+      console.error('Failed to add to cart', err)
+    } finally {
+      adding.value = false
+    }
   }
-}
 
-onMounted(fetchBook)
+  onMounted(fetchBook)
 </script>
 
 <style scoped>
-.book-cover {
-  box-shadow: 0 16px 48px rgba(0,0,0,0.15);
-}
+  .book-cover {
+    box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+  }
 
-.cover-fallback {
-  width: 280px;
-  height: 400px;
-  background: #f5f5f5;
-  border-radius: 16px;
-}
+  .cover-fallback {
+    width: 280px;
+    height: 400px;
+    background: #f5f5f5;
+    border-radius: 16px;
+  }
 
-.book-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.6rem, 4vw, 2.5rem);
-  letter-spacing: -0.02em;
-  color: #1A1A2E;
-  line-height: 1.15;
-}
+  .book-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    letter-spacing: -0.02em;
+    color: #1A1A2E;
+    line-height: 1.15;
+  }
 
-.book-author {
-  font-size: 1rem;
-  color: #666;
-}
+  .book-author {
+    font-size: 1rem;
+    color: #666;
+  }
 
-.section-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #aaa;
-}
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #aaa;
+  }
 
-.book-description {
-  font-size: 1rem;
-  color: #444;
-  line-height: 1.8;
-}
+  .book-description {
+    font-size: 1rem;
+    color: #444;
+    line-height: 1.8;
+  }
 
-.book-price {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 2rem;
-  color: #E94560;
-}
+  .book-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: #E94560;
+  }
 
-.qty-control {
-  background: #f5f5f5;
-  border-radius: 12px;
-  padding: 4px;
-}
+  .qty-control {
+    background: #f5f5f5;
+    border-radius: 12px;
+    padding: 4px;
+  }
 
-.qty-value {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
-  min-width: 24px;
-  text-align: center;
-}
+  .qty-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-width: 24px;
+    text-align: center;
+  }
 </style>

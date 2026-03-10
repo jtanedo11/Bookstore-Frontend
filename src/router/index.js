@@ -5,6 +5,8 @@ import RegisterView from '../views/RegisterView.vue'
 import LoginView from '../views/LoginView.vue'
 import CartView from '../views/CartView.vue'
 import OrderListView  from '../views/OrderListView.vue'
+import OrderDetailsView from '../views/OrderDetailsView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -13,7 +15,8 @@ const router = createRouter({
     { path: '/register', component: RegisterView },
     { path: '/login', component: LoginView},
     { path: '/cart', component: CartView},
-    { path: '/orders', component: OrderListView}
+    { path: '/orders', component: OrderListView},
+    { path: '/orders/:id', component: OrderDetailsView}
   ],
 })
 

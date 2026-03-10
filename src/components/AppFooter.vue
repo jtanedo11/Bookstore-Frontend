@@ -14,20 +14,19 @@
 </template>
 
 <script setup>
-const year = new Date().getFullYear()
-
+  const year = new Date().getFullYear()
 </script>
 
 <style scoped>
-.logo-text {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 1.2rem;
-  color: white;
-}
-.copyright {
-  color: rgba(255,255,255,0.5);
-  font-size: 0.8rem;
-  margin: 0;
-}
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: white;
+  }
+  .copyright {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.8rem;
+    margin: 0;
+  }
 </style>

@@ -2,16 +2,12 @@
   <v-container fluid class="d-flex align-center justify-center" style="min-height: 100vh;">
     <v-row justify="center" class="w-100">
       <v-col cols="12" sm="10" md="8" lg="6" xl="5">
-
-        <!-- Title -->
         <div class="text-center mb-8">
           <h1 class="page-title">Welcome Back</h1>
           <p class="page-subtitle mt-2">Login to your account</p>
         </div>
 
         <v-card rounded="xl" border class="pa-6">
-
-          <!-- Error Alert -->
           <v-alert
             v-if="errorMsg"
             type="error"
@@ -25,8 +21,6 @@
           </v-alert>
 
           <v-form ref="formRef" v-model="valid" @submit.prevent="handleLogin">
-
-            <!-- Username -->
             <v-text-field
               v-model="form.username"
               label="Username"
@@ -38,7 +32,6 @@
               prepend-inner-icon="mdi-account-outline"
             />
 
-            <!-- Password -->
             <v-text-field
               v-model="form.password"
               label="Password"
@@ -53,7 +46,6 @@
               @click:append-inner="showPassword = !showPassword"
             />
 
-            <!-- Submit Button -->
             <v-btn
               type="submit"
               color="primary"
@@ -67,7 +59,6 @@
 
           </v-form>
 
-          <!-- Register Link -->
           <p class="text-center mt-6 text-body-2">
             Don't have an account?
             <router-link to="/register" class="register-link">Register</router-link>
@@ -80,76 +71,76 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { login } from '@/services/authService'
-import { useAuthStore } from '@/stores/auth'
+  import { ref, reactive } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { login } from '@/services/authService'
+  import { useAuthStore } from '@/stores/auth'
 
-const router   = useRouter()
-const formRef  = ref(null)
-const valid    = ref(false)
-const loading  = ref(false)
-const errorMsg = ref('')
-const showPassword = ref(false)
-const authStore = useAuthStore()
+  const router   = useRouter()
+  const formRef  = ref(null)
+  const valid    = ref(false)
+  const loading  = ref(false)
+  const errorMsg = ref('')
+  const showPassword = ref(false)
+  const authStore = useAuthStore()
 
-const form = reactive({
-  username: '',
-  password: '',
-})
+  const form = reactive({
+    username: '',
+    password: '',
+  })
 
-const rules = {
-  username: [(v) => !!v || 'Username is required'],
-  password: [(v) => !!v || 'Password is required'],
-}
-
-async function handleLogin() {
-  const { valid: isValid } = await formRef.value.validate()
-  if (!isValid) return
-
-  loading.value = true
-  errorMsg.value = ''
-
-  try {
-    const data = await login({
-      username: form.username,
-      password: form.password,
-    })
-
-    console.log('Login response:', data)
-
-    // Save token to store
-    authStore.loginUser(data.token)
-
-    // Redirect to home
-    router.push('/')
-  } catch (err) {
-    console.log('Login error:', err)
-    errorMsg.value = err.message || 'Invalid username or password.'
-  } finally {
-    loading.value = false
+  const rules = {
+    username: [(v) => !!v || 'Username is required'],
+    password: [(v) => !!v || 'Password is required'],
   }
-}
+
+  async function handleLogin() {
+    const { valid: isValid } = await formRef.value.validate()
+    if (!isValid) return
+
+    loading.value = true
+    errorMsg.value = ''
+
+    try {
+      const data = await login({
+        username: form.username,
+        password: form.password,
+      })
+
+      console.log('Login response:', data)
+
+      // Save token to store
+      authStore.loginUser(data.token)
+
+      // Redirect to home
+      router.push('/')
+    } catch (err) {
+      console.log('Login error:', err)
+      errorMsg.value = err.message || 'Invalid username or password.'
+    } finally {
+      loading.value = false
+    }
+  }
 </script>
 
 <style scoped>
-.page-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 2rem;
-  letter-spacing: -0.02em;
-  color: #1A1A2E;
-}
-.page-subtitle {
-  color: #888;
-  font-size: 1rem;
-}
-.register-link {
-  color: #1A1A2E;
-  font-weight: 700;
-  text-decoration: none;
-}
-.register-link:hover {
-  color: #E94560;
-}
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    color: #1A1A2E;
+  }
+  .page-subtitle {
+    color: #888;
+    font-size: 1rem;
+  }
+  .register-link {
+    color: #1A1A2E;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .register-link:hover {
+    color: #E94560;
+  }
 </style>

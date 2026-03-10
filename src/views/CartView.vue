@@ -182,135 +182,135 @@
         <v-btn variant="text" color="white" to="/orders">View Orders</v-btn>
       </template>
     </v-snackbar>
-
   </v-container>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { getCart, updateCartItem, removeFromCart } from '@/services/cartService'
-import { checkout } from '@/services/orderService'
+  import { ref, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { getCart, updateCartItem, removeFromCart } from '@/services/cartService'
+  import { checkout } from '@/services/orderService'
+  import { useCartStore } from '@/stores/cart'
 
-const router          = useRouter()
-const cart            = ref(null)
-const loading         = ref(false)
-const error           = ref('')
-const checkingOut     = ref(false)
-const successSnackbar = ref(false)
+  const router          = useRouter()
+  const cart            = ref(null)
+  const loading         = ref(false)
+  const error           = ref('')
+  const checkingOut     = ref(false)
+  const successSnackbar = ref(false)
+  const cartStore       = useCartStore()
 
-// Fetch Cart
-async function fetchCart() {
-  loading.value = true
-  error.value   = ''
-  try {
-    cart.value = await getCart()
-  } catch (err) {
-    error.value = 'Failed to load cart. Please try again.'
-  } finally {
-    loading.value = false
+  async function fetchCart() {
+    loading.value = true
+    error.value   = ''
+    try {
+      cart.value = await getCart()
+    } catch (err) {
+      error.value = 'Failed to load cart. Please try again.'
+    } finally {
+      loading.value = false
+    }
   }
-}
 
-// Update Quantity
-async function updateQuantity(item, newQty) {
-  if (newQty < 1) return
-  try {
-    cart.value = await updateCartItem(item.bookId, newQty)
-  } catch (err) {
-    console.error('Failed to update quantity', err)
+  async function updateQuantity(item, newQty) {
+    if (newQty < 1) return
+    try {
+      cart.value = await updateCartItem(item.bookId, newQty)
+      await cartStore.fetchCart()
+    } catch (err) {
+      console.error('Failed to update quantity', err)
+    }
   }
-}
 
-// Remove Item
-async function removeItem(bookId) {
-  try {
-    await removeFromCart(bookId)
-    await fetchCart()
-  } catch (err) {
-    console.error('Failed to remove item', err)
+  async function removeItem(bookId) {
+    try {
+      await removeFromCart(bookId)
+      await fetchCart()
+      await cartStore.fetchCart()
+    } catch (err) {
+      console.error('Failed to remove item', err)
+    }
   }
-}
 
-// Checkout
-async function handleCheckout() {
-  checkingOut.value = true
-  try {
-    await checkout()
-    successSnackbar.value = true
-    await fetchCart() // refresh cart (will be empty after checkout)
-  } catch (err) {
-    console.error('Checkout failed', err)
-    error.value = 'Checkout failed. Please try again.'
-  } finally {
-    checkingOut.value = false
+  async function handleCheckout() {
+    checkingOut.value = true
+    try {
+      await checkout()
+      await cartStore.fetchCart()
+      successSnackbar.value = true
+      await fetchCart()
+    } catch (err) {
+      console.error('Checkout failed', err)
+      error.value = 'Checkout failed. Please try again.'
+    } finally {
+      checkingOut.value = false
+    }
   }
-}
 
-onMounted(fetchCart)
+  onMounted(fetchCart)
 </script>
 
 <style scoped>
-.page-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  letter-spacing: -0.02em;
-  color: #1A1A2E;
-}
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: -0.02em;
+    color: #1A1A2E;
+  }
 
-.cart-item-card {
-  border-color: #eee !important;
-  transition: box-shadow 0.2s ease;
-}
-.cart-item-card:hover {
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
-}
+  .cart-item-card {
+    border-color: #eee !important;
+    transition: box-shadow 0.2s ease;
+  }
+  .cart-item-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+  }
 
-.cover-fallback {
-  background: #f5f5f5;
-  border-radius: 8px;
-}
+  .cover-fallback {
+    background: #f5f5f5;
+    border-radius: 8px;
+  }
 
-.item-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #1A1A2E;
-}
-.item-price {
-  font-size: 0.85rem;
-  color: #888;
-}
-.item-total {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  color: #1A1A2E;
-}
+  .item-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1A1A2E;
+  }
+  .item-price {
+    font-size: 0.85rem;
+    color: #888;
+  }
+  .item-total {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: #1A1A2E;
+  }
 
-.qty-control {
-  background: #f5f5f5;
-  border-radius: 10px;
-  padding: 4px;
-}
-.qty-value {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  font-size: 0.95rem;
-  min-width: 20px;
-  text-align: center;
-}
+  .qty-control {
+    background: #f5f5f5;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .qty-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-width: 20px;
+    text-align: center;
+  }
 
-.summary-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 1.3rem;
-  color: #1A1A2E;
-}
-.total-price {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 1.4rem;
-  color: #E94560;
-}
+  .summary-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #1A1A2E;
+  }
+  .total-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: #E94560;
+  }
 </style>

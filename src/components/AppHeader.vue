@@ -2,14 +2,13 @@
   <v-app-bar color="primary" elevation="2" height="64">
     <v-container class="d-flex align-center">
 
-      <!-- Logo / Title -->
       <router-link to="/" class="logo-text text-decoration-none">
         BookStore
       </router-link>
 
       <v-spacer />
 
-      <!-- Desktop Nav (md and above) -->
+      <!-- Desktop Nav -->
       <div class="d-none d-md-flex align-center ga-2">
         <template v-if="isLoggedIn">
           <v-btn variant="text" color="white" to="/cart">
@@ -38,7 +37,7 @@
         </template>
       </div>
 
-      <!-- Mobile Hamburger (below md) -->
+      <!-- Mobile Hamburger -->
       <v-app-bar-nav-icon
         color="white"
         class="d-flex d-md-none"
@@ -96,27 +95,32 @@
 </template>
 
 <script setup>
-  import { ref, computed } from 'vue'
+  import { ref, computed, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { useAuthStore } from '@/stores/auth'
-  // import { useCartStore } from '@/stores/cart'
+  import { useCartStore } from '@/stores/cart'
 
   const router = useRouter()
   const drawer = ref(false)
 
   const authStore = useAuthStore()
-  // const cartStore = useCartStore()
+  const cartStore = useCartStore()
   const isLoggedIn = computed(() => authStore.isLoggedIn)
-  // const cartCount  = computed(() => cartStore.totalItems)
+  const cartCount  = computed(() => cartStore.cartCount)
 
-  const cartCount  = ref(2)
+  watch(isLoggedIn, (loggedIn) => {
+    console.log('isLoggedIn changed:', loggedIn) // ← add this
+    if (loggedIn) cartStore.fetchCart()
+    else cartStore.clearCart()
+  }, { immediate: true })
 
   function handleLogout() { 
     drawer.value = false
     authStore.logoutUser()
     router.push('/login')
   }
-  </script>
+
+</script>
 
 <style scoped>
   .logo-text {
@@ -125,5 +129,5 @@
     font-size: 1.4rem;
     color: white;
     letter-spacing: -0.02em;
-}
+  }
 </style>
