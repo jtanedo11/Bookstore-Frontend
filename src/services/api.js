@@ -1,32 +1,45 @@
-import axios from 'axios'
+const BASE_URL = 'http://localhost:8080'
 
-const api = axios.create({
-  baseURL: 'http://localhost:8080',
-  timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+function getToken() {
+  return localStorage.getItem('token')
+}
 
-// Attach JWT token to every request
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+function getHeaders(auth = false) {
+  const headers = { 'Content-Type': 'application/json' }
+  if (auth) {
+    const token = getToken()
+    if (token) headers['Authorization'] = `Bearer ${token}`
   }
-  return config
-})
+  return headers
+}
 
-// Handle 401 - redirect to login
-api.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      window.location.href = '/login'
-    }
-    return Promise.reject(error)
+async function request(method, url, body = null, auth = false) {
+  const options = {
+    method,
+    headers: getHeaders(auth),
   }
-)
+  if (body) options.body = JSON.stringify(body)
 
-export default api
+  const response = await fetch(`${BASE_URL}${url}`, options)
+
+  if (response.status === 401) {
+    localStorage.removeItem('token')
+    window.location.href = '/login'
+    return
+  }
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw { status: response.status, message: data.message || 'Something went wrong' }
+  }
+
+  return data
+}
+
+export const api = {
+  get:    (url, auth = false)        => request('GET', url, null, auth),
+  post:   (url, body, auth = false)  => request('POST', url, body, auth),
+  put:    (url, body, auth = false)  => request('PUT', url, body, auth),
+  delete: (url, auth = false)        => request('DELETE', url, null, auth),
+}
