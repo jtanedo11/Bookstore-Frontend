@@ -26,16 +26,14 @@
       </template>
     </v-alert>
 
-    <!-- Book Detail -->
-    <v-row v-else-if="book">
-
-      <!-- Left: Cover Image -->
-      <v-col cols="12" md="4" class="d-flex justify-center justify-md-start">
+    <v-row v-else-if="book" align="start">
+      <v-col cols="12" md="4" class="d-flex justify-center justify-md-start align-self-start">
         <v-img
           :src="`https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg`"
           :alt="book.title"
-          width="280"
+          width="100%"
           max-width="280"
+          :aspect-ratio="2/3"
           rounded="xl"
           class="book-cover"
         >
@@ -49,7 +47,6 @@
       </v-col>
 
       <v-col cols="12" md="8">
-
         <v-chip
           color="secondary"
           label
@@ -181,8 +178,9 @@
   }
 
   .cover-fallback {
-    width: 280px;
-    height: 400px;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 2/3;
     background: #f5f5f5;
     border-radius: 16px;
   }
