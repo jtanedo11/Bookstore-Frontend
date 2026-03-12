@@ -47,48 +47,33 @@
 
       <v-row>
 
+        <!-- ─── Items Card ─────────────────────────────────────────────── -->
         <v-col cols="12" md="8">
-          <h2 class="section-label mb-4">Items Ordered</h2>
+          <p class="section-label mb-4">Items Ordered</p>
 
-          <v-card
-            v-for="item in order.items"
-            :key="item.bookId"
-            class="item-card mb-4"
-            rounded="xl"
-            border
-          >
-            <div class="d-flex align-center pa-4 ga-4">
-
-              <v-img
-                :src="`https://covers.openlibrary.org/b/isbn/${item.bookIsbn}-M.jpg`"
-                :alt="item.title"
-                width="60"
-                height="88"
-                rounded="lg"
-                cover
-                class="flex-shrink-0"
+          <v-card rounded="xl" border>
+            <div class="pa-5">
+              <div
+                v-for="(item, index) in order.items"
+                :key="item.bookId"
               >
-                <template #error>
-                  <div class="cover-fallback d-flex align-center justify-center h-100">
-                    <v-icon color="grey-lighten-1">mdi-book-open-variant</v-icon>
+                <div class="d-flex align-center ga-4 py-3">
+                  <div class="flex-grow-1">
+                    <p class="item-title mb-1">{{ item.title }}</p>
+                    <p class="item-unit-price">₱{{ Number(item.price).toFixed(2) }} each</p>
                   </div>
-                </template>
-              </v-img>
-
-              <div class="flex-grow-1">
-                <p class="item-title mb-1">{{ item.title }}</p>
-                <p class="item-unit-price">₱{{ Number(item.price).toFixed(2) }} each</p>
+                  <div class="text-right">
+                    <p class="item-subtotal">₱{{ (item.price * item.quantity).toFixed(2) }}</p>
+                    <p class="item-qty">Qty: {{ item.quantity }}</p>
+                  </div>
+                </div>
+                <v-divider v-if="index < order.items.length - 1" />
               </div>
-
-              <div class="text-right">
-                <p class="item-subtotal">₱{{ (item.price * item.quantity).toFixed(2) }}</p>
-                <p class="item-qty">Qty: {{ item.quantity }}</p>
-              </div>
-
             </div>
           </v-card>
         </v-col>
 
+        <!-- ─── Summary Card ───────────────────────────────────────────── -->
         <v-col cols="12" md="4">
           <v-card rounded="xl" border class="pa-6">
             <h2 class="summary-title mb-6">Order Summary</h2>
@@ -104,7 +89,6 @@
 
             <v-divider class="my-4" />
 
-            <!-- Total -->
             <div class="d-flex justify-space-between align-center">
               <span class="font-weight-bold">Total</span>
               <span class="total-price">₱{{ Number(order.totalPrice).toFixed(2) }}</span>
@@ -136,7 +120,6 @@
     loading.value = true
     error.value   = ''
     try {
-      // Fetch all orders and find the matching one by id
       const orders = await getMyOrders()
       order.value  = orders.find(o => o.orderId === Number(route.params.id)) ?? null
       if (!order.value) error.value = 'Order not found.'
@@ -170,7 +153,6 @@
     font-size: 0.85rem;
     color: #999;
   }
-
   .section-label {
     font-size: 0.75rem;
     font-weight: 700;
@@ -178,22 +160,6 @@
     text-transform: uppercase;
     color: #aaa;
   }
-
-  .item-card {
-    border-color: #eee !important;
-    transition: box-shadow 0.2s ease;
-  }
-  .item-card:hover {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07) !important;
-  }
-
-  .cover-fallback {
-    background: #f5f5f5;
-    width: 60px;
-    height: 88px;
-    border-radius: 8px;
-  }
-
   .item-title {
     font-family: 'Syne', sans-serif;
     font-weight: 700;
@@ -218,7 +184,6 @@
     color: #999;
     margin: 0;
   }
-
   .summary-title {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
@@ -229,6 +194,6 @@
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 1.4rem;
-    color: #E94560;
+    color: #000000;
   }
 </style>

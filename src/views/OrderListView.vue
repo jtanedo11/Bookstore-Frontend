@@ -236,6 +236,6 @@
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 1.1rem;
-    color: #E94560;
+    color: #000000;
   }
 </style>

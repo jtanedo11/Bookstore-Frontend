@@ -13,10 +13,8 @@ export const useCartStore = defineStore('cart', () => {
     async function fetchCart() {
         try {
             const result = await getCart()
-            console.log('Cart data:', result)
             cart.value = result
         } catch (err) {
-            console.error('fetchCart error:', err)
             cart.value = null
         }
     }

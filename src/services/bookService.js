@@ -1,13 +1,13 @@
 import { api } from './api'
 
-export const getBooks = () => 
-    api.get('/books')
+export const getBooks = (page = 0, size = 12) =>
+    api.get(`/books?page=${page}&size=${size}`)
 
-export const getBookById = (id) => 
+export const getBookById = (id) =>
     api.get(`/books/${id}`)
 
-export const searchBooks = (q) => 
+export const searchBooks = (q) =>
     api.get(`/books/search?q=${q}`)
 
-export const filterByCategory = (id) => 
-    api.get(`/books/filter?categoryId=${id}`)
+export const filterByCategory = (categoryId, page = 0, size = 12) =>
+    api.get(`/books/filter?categoryId=${categoryId}&page=${page}&size=${size}`)

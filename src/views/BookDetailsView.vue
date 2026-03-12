@@ -4,7 +4,7 @@
       variant="text"
       color="primary"
       class="mb-6 px-0"
-      @click="router.back()"
+      @click="router.push('/')"
     >
       <v-icon start>mdi-arrow-left</v-icon>
       Back to Catalog
@@ -29,21 +29,14 @@
     <v-row v-else-if="book" align="start">
       <v-col cols="12" md="4" class="d-flex justify-center justify-md-start align-self-start">
         <v-img
-          :src="`https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg`"
+          :src="book.coverURL || 'https://placehold.co/280x420?text=No+Cover'"
           :alt="book.title"
           width="100%"
           max-width="280"
           :aspect-ratio="2/3"
           rounded="xl"
           class="book-cover"
-        >
-          <template #error>
-            <div class="cover-fallback d-flex flex-column align-center justify-center">
-              <v-icon size="64" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-              <p class="text-grey mt-2 text-caption">No cover available</p>
-            </div>
-          </template>
-        </v-img>
+        />
       </v-col>
 
       <v-col cols="12" md="8">
@@ -157,13 +150,16 @@
   }
 
   async function handleAddToCart() {
+    if (!authStore.isLoggedIn) {
+      router.push('/login')
+      return
+    }
     adding.value = true
     try {
       await addToCart(book.value.id, qty.value)
-      await cartStore.fetchCart() // ← add this
+      await cartStore.fetchCart()
       snackbar.value = true
     } catch (err) {
-      console.error('Failed to add to cart', err)
     } finally {
       adding.value = false
     }
@@ -217,7 +213,7 @@
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 2rem;
-    color: #E94560;
+    color: #000000;
   }
 
   .qty-control {

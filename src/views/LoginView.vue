@@ -3,8 +3,7 @@
     <v-row justify="center" class="w-100">
       <v-col cols="12" sm="10" md="8" lg="6" xl="5">
         <div class="text-center mb-8">
-          <h1 class="page-title">Welcome Back</h1>
-          <p class="page-subtitle mt-2">Login to your account</p>
+          <h1 class="page-title">Login to Bookstore</h1>
         </div>
 
         <v-card rounded="xl" border class="pa-6">
@@ -48,7 +47,7 @@
 
             <v-btn
               type="submit"
-              color="primary"
+              color="secondary"
               size="large"
               block
               :loading="loading"
@@ -56,7 +55,6 @@
             >
               Login
             </v-btn>
-
           </v-form>
 
           <p class="text-center mt-6 text-body-2">
@@ -75,6 +73,7 @@
   import { useRouter } from 'vue-router'
   import { login } from '@/services/authService'
   import { useAuthStore } from '@/stores/auth'
+  import { useCartStore } from '@/stores/cart'
 
   const router   = useRouter()
   const formRef  = ref(null)
@@ -83,6 +82,7 @@
   const errorMsg = ref('')
   const showPassword = ref(false)
   const authStore = useAuthStore()
+  const cartStore = useCartStore()
 
   const form = reactive({
     username: '',
@@ -107,15 +107,17 @@
         password: form.password,
       })
 
-      console.log('Login response:', data)
+      // Save token and role to store
+      authStore.loginUser(data.token, data.role)
+      await cartStore.fetchCart()  
 
-      // Save token to store
-      authStore.loginUser(data.token)
-
-      // Redirect to home
-      router.push('/')
+      // Redirect
+      if (data.role === 'admin') {
+        router.push('/admin')
+      } else {
+        router.push('/')
+      }
     } catch (err) {
-      console.log('Login error:', err)
       errorMsg.value = err.message || 'Invalid username or password.'
     } finally {
       loading.value = false

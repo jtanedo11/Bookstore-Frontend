@@ -1,31 +1,32 @@
 <template>
-    <v-card
-        class="book-card h-100 d-flex flex-column"
-        rounded="xl"
-        border
-        hover
-        @click="goToBook"
-    >
+  <v-card
+    class="book-card h-100 d-flex flex-column"
+    rounded="xl"
+    border
+    hover
+    @click="goToBook"
+  >
     <!-- Cover Image -->
     <v-img
-        :src="`https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg`"
-        :alt="book.title"
-        height="220"
-        cover
+      :src="coverSrc"
+      :alt="book.title"
+      height="220"
+      cover
     />
 
     <!-- Info -->
     <v-card-text class="pa-3 d-flex flex-column flex-grow-1 justify-end">
-
-      <p class="book-title mb-1">{{ book.title }}</p>
-
-      <p class="book-price">₱{{ Number(book.price).toFixed(2) }}</p>
-
+      <v-card-text class="pa-3 d-flex flex-column flex-grow-1 justify-end">
+        <p class="book-title mb-1">{{ book.title }}</p>
+        <p class="book-author mb-2">{{ book.author }}</p>
+        <p class="book-price">₱{{ Number(book.price).toFixed(2) }}</p>
+      </v-card-text>
     </v-card-text>
   </v-card>
 </template>
 
 <script setup>
+  import { computed } from 'vue'
   import { useRouter } from 'vue-router'
 
   const props = defineProps({
@@ -36,7 +37,10 @@
   })
 
   const router = useRouter()
-  const fallbackCover = 'https://placehold.co/300x400?text=No+Cover'
+
+  const coverSrc = computed(() =>
+    props.book.coverURL || 'https://placehold.co/300x400?text=No+Cover'
+  )
 
   function goToBook() {
     router.push(`/books/${props.book.id}`)
@@ -74,12 +78,19 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
+  .book-author {
+    font-size: 0.8rem;
+    color: #888;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .book-price {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 1rem;
-    color: #E94560;
+    color: #000000;
     margin: 0;
   }
 </style>

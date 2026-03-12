@@ -175,11 +175,9 @@
       username:  form.username,
       password:  form.password,
       })
-      console.log('Registered:', data)
       success.value = true
       setTimeout(() => router.push('/login'), 1500)
     } catch (err) {
-      console.log('Error:', err)
       errorMsg.value = err.message || 'Registration failed. Please try again.'
     } finally {
       loading.value = false
